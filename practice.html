@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- Vitalii Kondratiuk · GU username: vkondratiuk · BMIS 235 — HTML-4 -->
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -34,141 +35,44 @@
 </header>
 
 <main class="wrap finance" id="main" tabindex="-1">
-
   <header class="page-heading">
-
-    <p class="eyebrow">02 / Finance Garage</p>
-
+    <p class="eyebrow">Time value of money</p>
     <h1>Finance Academy</h1>
-
-    <p class="lead">
-      Take a baseline quiz, practice with hints,
-      then take a parallel final quiz.
-    </p>
-
+    <p class="lead">Pick a topic and solve a fictional team finance problem. Each question stands on its own.</p>
   </header>
 
-  <section class="panel fin-panel">
-
-    <div class="fin-grid three">
-
-      <div class="fin-metric">
-        <span>Baseline</span>
-        <strong id="baseline-score">—</strong>
-      </div>
-
-      <div class="fin-metric">
-        <span>Final</span>
-        <strong id="final-score">—</strong>
-      </div>
-
-      <div class="fin-metric">
-        <span>Practice correct</span>
-        <strong id="practice-score">0/0</strong>
-      </div>
-
-    </div>
-
-    <p id="comparison"></p>
-
-    <div class="fin-actions">
-
-      <button class="action secondary"
-              type="button" data-mode="baseline">
-        Baseline quiz
-      </button>
-
-      <button class="action"
-              type="button" data-mode="practice">
-        Practice
-      </button>
-
-      <button class="action secondary"
-              type="button" data-mode="final">
-        Final quiz
-      </button>
-
-      <button class="plain-control"
-              type="button" id="clear-records">
-        Reset records
-      </button>
-
-    </div>
-
-    <p>
-      First completed quiz scores are saved in this browser.
-      Quizzes have six questions and no hints.
-      Practice is unlimited.
-    </p>
-
-  </section>
-
-  <section class="panel fin-panel" id="quiz" hidden>
-
-    <p class="eyebrow" id="quiz-meta"></p>
-
-    <h2 id="question"></h2>
-
-    <form id="answer-form">
-
-      <label>
-        Answer in $ millions, rounded to two decimals
-
-        <input id="answer" type="number"
-               step="any" required>
-      </label>
-
-      <div class="fin-actions">
-
-        <button class="action" type="submit" id="check">
-          Check answer
-        </button>
-
-        <button class="action secondary"
-                type="button" id="hint">
-          Hint
-        </button>
-
-        <button class="action secondary"
-                type="button" id="next" hidden>
-          Next
-        </button>
-
-      </div>
-
-    </form>
-
-    <p id="feedback" class="result" aria-live="polite"></p>
-
-  </section>
-
-  <section class="panel fin-panel">
-
-    <h2>Study plan</h2>
-
-    <p>
-      Use the Investment Lab after your baseline quiz.
-      Practice until you understand the calculations,
-      not just the numbers.
-    </p>
-
-    <p>
-      Compare your final and baseline scores.
-      Six questions are a limited measure,
-      not proof of long-term mastery.
-    </p>
-
-    <p id="storage-note" role="status"></p>
-
-  </section>
-
+  <div class="practice-layout">
+    <section class="panel" id="quiz">
+      <label>Practice topic<select id="topic">
+        <option value="mixed">Mixed Practice</option><option value="pv">Present Value</option>
+        <option value="fv">Future Value</option><option value="npv">NPV</option>
+      </select></label>
+      <p class="eyebrow" id="quiz-meta"></p><h2 id="question"></h2>
+      <form id="answer-form">
+        <label>Answer in $ millions<input id="answer" type="number" step="any" required aria-describedby="question rounding"></label>
+        <p class="fine" id="rounding">Round your final answer to two decimal places.</p>
+        <div class="actions">
+          <button class="action" id="check">Check answer</button>
+          <button class="action secondary" type="button" id="hint">Show hint</button>
+        </div>
+      </form>
+      <p id="feedback" role="status"></p>
+      <button class="action secondary" id="next">Next question →</button>
+    </section>
+    <aside class="panel stats"><h2>Practice record</h2>
+      <div class="metric"><span>Correct / answered</span><strong id="practice-score">0 / 0</strong></div>
+      <p>Each checked answer counts once. For a six-question baseline, try six mixed questions without hints.</p>
+      <button class="action secondary" id="clear-records">Reset record</button>
+      <p id="storage-note" role="status"></p>
+    </aside>
+  </div>
 </main>
 
 <footer>
   <div class="wrap footer-inner">
 
     <p>
-      Vitalii Kondratiuk (vkondratiuk) · BMIS 235 · HTML-4
+      Vitalii Kondratiuk · GU username: vkondratiuk · BMIS 235 — HTML-4
     </p>
 
     <nav class="references" aria-label="F1 references">

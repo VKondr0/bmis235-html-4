@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const { pv, fv, npv, bestMix } = require('../js/finance.js');
+const { pv, fv, npv, bestMix, answerMatches } = require('../js/finance.js');
 
 let passed = 0;
 
@@ -142,6 +142,35 @@ test('Lower cost preferred for equal NPV', () => {
   assert.deepEqual(result.names, ['Project B']);
   near(result.cost, 4);
   near(result.value, 5);
+});
+
+test('Annual compounding to the nearest cent', () => {
+  near(fv(1000, 0.03, 4), 1125.51, 0.005);
+});
+
+test('Mixed flows can increase NPV at a higher discount rate', () => {
+  assert.ok(npv(5, [4, -10], 0.1) > npv(5, [4, -10], 0));
+});
+
+test('The initial cost stays at year zero', () => {
+  near(npv(10, [0, 24.2], 0.1), 10);
+});
+
+test('A budget just below project cost cannot pay for it', () => {
+  assert.deepEqual(bestMix([projects[0]], 6 - 1e-10, 0).names, []);
+});
+
+test('Practice accepts rounded gains and losses', () => {
+  assert.ok(answerMatches(1.01, 1.005));
+  assert.ok(answerMatches(-1.01, -1.005));
+  assert.ok(answerMatches(1.37, npv(10, [3, 3, 3, 3, 3], .1)));
+  assert.ok(answerMatches(-0, -0.004));
+});
+
+test('Practice rejects an incorrect cent or a missing number', () => {
+  assert.ok(!answerMatches(1.38, 1.37236));
+  assert.ok(!answerMatches(-1, -1.005));
+  assert.ok(!answerMatches(NaN, 0));
 });
 
 console.log(`\n${passed} finance tests passed.`);

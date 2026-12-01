@@ -1,4 +1,3 @@
-// Original F1 Reaction Challenge, made with ChatGPT.
 (() => {
     const game = document.querySelector(".reaction-game");
     const lights = game.querySelectorAll(".reaction-light");
@@ -15,14 +14,14 @@
     try {
         const saved = localStorage.getItem("f1ReactionBest");
 
-        if (saved !== null &&
+        if (saved !== null && saved.trim() !== "" &&
             Number.isFinite(Number(saved)) &&
             Number(saved) >= 0) {
             bestTime = Number(saved);
             bestDisplay.textContent = "Best time: " + bestTime + " ms";
         }
-    } catch (error) {
-        // Game works without saved results
+    } catch {
+        bestTime = null;
     }
 
     function clearLights() {
@@ -99,11 +98,20 @@
 
             try {
                 localStorage.setItem("f1ReactionBest", bestTime);
-            } catch (error) {
-                // Saving is optional
+            } catch {
+                bestDisplay.textContent += " (this session)";
             }
         }
     }
+
+    window.addEventListener("pagehide", () => {
+        clearTimers();
+        clearLights();
+        state = "ready";
+        result.textContent = "READY?";
+        message.textContent = "Start when you are ready.";
+        button.textContent = "START";
+    });
 
     button.addEventListener("click", () => {
         if (state === "ready" || state === "finished") {

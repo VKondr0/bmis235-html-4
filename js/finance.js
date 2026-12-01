@@ -17,7 +17,7 @@
       );
 
       if (
-        cost <= budget + 1e-9 &&
+        cost <= budget + Number.EPSILON * Math.max(1, budget) &&
         (
           value > best.value + 1e-9 ||
           (
@@ -37,8 +37,14 @@
     return best;
   };
 
+  const rounded = value => Math.sign(value) *
+    Math.round((Math.abs(value) + Math.abs(value) * Number.EPSILON) * 100) / 100;
+
+  const answerMatches = (guess, expected) =>
+    Number.isFinite(guess) && rounded(guess) === rounded(expected);
+
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { pv, fv, npv, bestMix };
+    module.exports = { pv, fv, npv, bestMix, answerMatches };
     return;
   }
 
@@ -49,7 +55,7 @@
   };
 
   const money = x =>
-    `${x < 0 ? '−' : ''}$${Math.abs(x).toFixed(2)}M`;
+    `${rounded(x) < 0 ? '−' : ''}$${Math.abs(rounded(x)).toFixed(2)}M`;
 
   function row(id, values) {
     const tr = document.createElement('tr');
@@ -63,662 +69,294 @@
     $(id).append(tr);
   }
 
-  if ($('lab')) {
-    let values = [3, 3, 3, 3, 3];
-    const form = $('lab');
-
-    function collect() {
-      document.querySelectorAll('[data-flow]').forEach(e => {
-        values[+e.dataset.flow] = e.value;
-      });
+  function chart(id, points) {
+    const max = Math.max(...points.map(point => Math.abs(point.value)));
+    $(id).replaceChildren();
+    for (const { label, value } of points) {
+      const line = document.createElement('div');
+      const track = document.createElement('span');
+      const bar = document.createElement('i');
+      const amount = document.createElement('span');
+      line.className = 'plot-row';
+      track.className = 'track';
+      track.setAttribute('aria-hidden', 'true');
+      bar.className = value < 0 ? 'outflow' : 'inflow';
+      bar.style.width = (max ? Math.abs(value) / max * 50 : 0) + '%';
+      amount.textContent = money(value);
+      track.append(bar);
+      line.append(label, track, amount);
+      $(id).append(line);
     }
+  }
+
+  if ($('lab')) {
+    const presets = [
+      { name: 'Driver simulator', cost: 10, rate: 10, flows: [3, 3, 3, 3, 3] },
+      { name: 'Pit equipment', cost: 7, rate: 8, flows: [1, 2, 3, 4] },
+      { name: 'Temporary test facility', cost: 5, rate: 12, flows: [4, 4, -3] }
+    ];
+    const form = $('lab');
+    let draft;
+    for (const preset of presets) $('preset').add(new Option(preset.name));
 
     function fields() {
-      const n = $('years').valueAsNumber;
-
-      if (!Number.isInteger(n) || n < 1 || n > 10) {
-        return;
-      }
-
-      collect();
+      const years = $('years').valueAsNumber;
+      if (!$('years').validity.valid) return;
       $('flows').replaceChildren();
-
-      for (let i = 0; i < n; i++) {
+      for (let i = 0; i < years; i++) {
         const label = document.createElement('label');
         const input = document.createElement('input');
-
-        label.textContent = `Year ${i + 1} net cash flow ($M)`;
-
+        label.textContent = 'Year ' + (i + 1);
         input.type = 'number';
         input.min = -1000;
         input.max = 1000;
         input.step = 'any';
         input.required = true;
         input.dataset.flow = i;
-        input.value = values[i] ?? 3;
-
+        input.value = draft[i] ?? 0;
         label.append(input);
         $('flows').append(label);
       }
     }
 
     function update() {
-      const n = $('years').valueAsNumber;
-
-      if (
-        !form.checkValidity() ||
-        document.querySelectorAll('[data-flow]').length !== n
-      ) {
-        text(
-          'lab-error',
-          'Correct the inputs. Results show the last valid calculation.'
-        );
-
+      const invalid = form.querySelector('input:invalid');
+      $('lab-detail').hidden = Boolean(invalid);
+      if (invalid) {
+        const label = invalid.labels[0].textContent.trim();
+        text('lab-error', `${label}: enter ${invalid.id === 'years' ? 'a whole number' : 'a number'} from ${invalid.min} to ${invalid.max}.`);
+        text('npv', '—');
+        text('decision', '');
         return;
       }
-
-      collect();
-
       const cost = $('cost').valueAsNumber;
-      const r = $('rate').valueAsNumber / 100;
-      const flows = values.slice(0, n).map(Number);
-
-      const result = npv(cost, flows, r);
-
-      const discounted = flows.map(
-        (x, i) => pv(x, r, i + 1)
-      );
-
+      const percent = $('rate').valueAsNumber;
+      const rate = percent / 100;
+      const flows = Array.from($('flows').querySelectorAll('input'), input => input.valueAsNumber);
+      const result = npv(cost, flows, rate);
+      const timeline = [-cost, ...flows];
       text('lab-error', '');
       text('npv', money(result));
-
-      $('npv').className = result < 0 ? 'bad' : 'good';
-
-      text(
-        'decision',
-        result > 1e-7
-          ? 'Positive NPV: accept under the model assumptions.'
-          : result < -1e-7
-            ? 'Negative NPV: reject under the model assumptions.'
-            : 'Zero NPV: financially indifferent at this discount rate.'
-      );
-
+      const precision = Number.EPSILON * Math.max(cost, ...flows.map(Math.abs)) * timeline.length;
+      const sign = Math.abs(result) <= precision ? 0 : Math.sign(result);
+      $('npv').className = sign < 0 ? 'negative' : sign > 0 ? 'positive' : '';
+      text('decision', sign > 0 ? 'The project adds value at this rate.' : sign < 0 ? 'The project costs more than its future cash flows are worth today.' : 'The project breaks even at this rate.');
+      chart('bars', timeline.map((value, year) => ({ label: 'Y' + year, value })));
       $('cash-table').replaceChildren();
-      $('bars').replaceChildren();
-
-      row('cash-table', [
-        '0',
-        money(-cost),
-        money(-cost)
-      ]);
-
-      const max = Math.max(
-        1,
-        ...discounted.map(Math.abs)
-      );
-
-      discounted.forEach((x, i) => {
-        row('cash-table', [
-          i + 1,
-          money(flows[i]),
-          money(x)
-        ]);
-
-        const div = document.createElement('div');
-        const title = document.createElement('span');
-        const track = document.createElement('span');
-        const bar = document.createElement('span');
-        const label = document.createElement('span');
-
-        div.className = 'bar-row';
-
-        title.textContent = `Y${i + 1}`;
-        track.className = 'track';
-
-        bar.className =
-          'bar' + (x < 0 ? ' negative' : '');
-
-        bar.style.width =
-          `${Math.abs(x) / max * 100}%`;
-
-        track.append(bar);
-
-        label.textContent = money(x);
-
-        div.append(title, track, label);
-
-        $('bars').append(div);
-      });
-
-      text(
-        'formula',
-        `NPV = ${money(-cost)} + (${discounted.map(money).join(' + ')}) = ${money(result)} (rounded for display)`
-      );
-
-      $('sensitivity').replaceChildren();
-
-      const rates = [
-        ...new Set(
-          [
-            Math.max(0, r - .05),
-            r,
-            Math.min(1, r + .05)
-          ].map(x => Math.round(x * 1e8) / 1e8)
-        )
-      ];
-
-      for (const rate of rates) {
-        row('sensitivity', [
-          `${+(rate * 100).toFixed(4)}%`,
-          money(npv(cost, flows, rate))
-        ]);
-      }
+      timeline.forEach((value, year) => row('cash-table', [year, money(value), money(pv(value, rate, year))]));
+      const futureFlowsToday = npv(0, flows, rate);
+      text('formula', `Future cash flows are worth ${money(futureFlowsToday)} today. Subtract the ${money(cost)} upfront cost to get ${money(result)} NPV. Values shown are rounded.`);
+      const rates = new Set([Math.max(0, percent - 5), percent, Math.min(100, percent + 5)]);
+      chart('sensitivity', Array.from(rates, p => ({
+        label: p.toLocaleString('en-US', { maximumSignificantDigits: 6 }) + '%',
+        value: npv(cost, flows, p / 100)
+      })));
     }
 
-    form.addEventListener('submit', e => {
-      e.preventDefault();
-      update();
-    });
-
-    form.addEventListener('input', e => {
-      if (e.target.id === 'years') {
-        fields();
-      }
-
-      update();
-    });
-
-    form.addEventListener('reset', e => {
-      e.preventDefault();
-
-      $('cost').value = 10;
-      $('rate').value = 10;
-      $('years').value = 5;
-
-      $('flows').replaceChildren();
-
-      values = [3, 3, 3, 3, 3];
-
+    function loadPreset() {
+      const preset = presets[$('preset').selectedIndex];
+      draft = preset.flows.slice();
+      $('cost').value = preset.cost;
+      $('rate').value = preset.rate;
+      $('years').value = draft.length;
       fields();
       update();
-    });
+    }
 
-    fields();
-    update();
+    form.addEventListener('input', ({ target }) => {
+      if (target.id === 'preset') return;
+      if (target.dataset.flow !== undefined) draft[target.dataset.flow] = target.value;
+      if (target.id === 'years') fields();
+      update();
+    });
+    $('preset').addEventListener('change', loadPreset);
+    form.addEventListener('submit', event => event.preventDefault());
+    form.addEventListener('reset', event => {
+      event.preventDefault();
+      loadPreset();
+    });
+    loadPreset();
   }
 
   if ($('projects')) {
     const rate = .1;
-
     const projects = [
       ['Driver simulator', 9, 3],
       ['Factory equipment', 12, 4.5],
       ['Telemetry systems', 7, 2.4],
       ['Logistics upgrade', 5, 1]
-    ].map(([name, cost, cash]) => ({
-      name,
-      cost,
-      flows: Array(4).fill(cash)
-    }));
+    ].map(([name, cost, annual]) => ({ name, cost, flows: Array(4).fill(annual) }));
 
-    projects.forEach((p, i) => {
-      const label = document.createElement('label');
+    projects.forEach((project, i) => {
+      const card = document.createElement('label');
       const input = document.createElement('input');
-      const div = document.createElement('div');
-      const title = document.createElement('strong');
-      const description = document.createElement('p');
-
-      label.className = 'project';
-
+      const name = document.createElement('strong');
+      const metrics = document.createElement('span');
+      card.className = 'project';
       input.type = 'checkbox';
       input.value = i;
-
-      title.textContent = p.name;
-
-      description.textContent =
-        `Cost ${money(p.cost)} · Annual savings ${money(p.flows[0])} · NPV ${money(npv(p.cost, p.flows, rate))}`;
-
-      div.append(title, description);
-      label.append(input, div);
-
-      $('projects').append(label);
+      name.textContent = project.name;
+      metrics.className = 'project-data';
+      for (const [title, value] of [['Cost', project.cost], ['Annual flow', project.flows[0]], ['NPV', npv(project.cost, project.flows, rate)]]) {
+        const item = document.createElement('span');
+        const amount = document.createElement('b');
+        amount.textContent = money(value);
+        item.append(title, amount);
+        metrics.append(item);
+      }
+      card.append(input, name, metrics);
+      $('projects').append(card);
     });
 
     function selection() {
-      const ps = [
-        ...$('projects').querySelectorAll(':checked')
-      ].map(e => projects[+e.value]);
-
+      const selected = Array.from($('projects').querySelectorAll(':checked'), input => projects[input.value]);
       return {
         budget: $('budget').valueAsNumber,
-
-        cost: ps.reduce(
-          (a, p) => a + p.cost,
-          0
-        ),
-
-        value: ps.reduce(
-          (a, p) => a + npv(p.cost, p.flows, rate),
-          0
-        )
+        cost: selected.reduce((sum, p) => sum + p.cost, 0),
+        value: selected.reduce((sum, p) => sum + npv(p.cost, p.flows, rate), 0)
       };
     }
 
     function update() {
       const { budget, cost, value } = selection();
-
+      const valid = $('budget').validity.valid;
       text('best', '');
-
-      if (!$('budget').checkValidity()) {
-        ['used', 'total', 'remaining'].forEach(id => {
-          text(id, '—');
-        });
-
-        text(
-          'budget-status',
-          'Enter a budget from 0 to 60.'
-        );
-
-        $('optimize').disabled = true;
-
-        return;
-      }
-
-      $('optimize').disabled = false;
-
       text('used', money(cost));
       text('total', money(value));
-      text('remaining', money(budget - cost));
-
-      $('remaining').className =
-        cost > budget ? 'bad' : 'good';
-
-      text(
-        'budget-status',
-        cost > budget
-          ? 'Over budget. Remove a project.'
-          : 'Within budget. Compare alternative combinations.'
-      );
+      text('remaining', valid ? money(budget - cost) : '—');
+      $('remaining').className = valid && cost > budget ? 'negative' : '';
+      $('optimize').disabled = !valid;
+      $('usage').max = budget > 0 ? budget : 1;
+      $('usage').value = valid ? Math.min(cost, $('usage').max) : 0;
+      $('usage').setAttribute('aria-valuetext', valid ? `${money(cost)} spent out of ${money(budget)}` : 'Enter a valid budget');
+      text('budget-status', !valid ? 'Enter a budget from 0 to 60 million dollars.'
+        : cost > budget ? `Over budget by ${money(cost - budget)}. Remove a project or increase the budget.`
+        : cost === 0 ? 'No projects selected.' : 'This selection fits your budget.');
     }
 
     $('budget').addEventListener('input', update);
     $('projects').addEventListener('change', update);
-
     $('clear-projects').addEventListener('click', () => {
-      $('projects').querySelectorAll('input').forEach(e => {
-        e.checked = false;
-      });
-
+      $('projects').querySelectorAll('input').forEach(input => { input.checked = false; });
       update();
     });
-
     $('optimize').addEventListener('click', () => {
       const { budget, cost, value } = selection();
-
-      if (!$('budget').checkValidity()) {
-        return;
-      }
-
-      const b = bestMix(projects, budget, rate);
-
-      text(
-        'best',
-        `Best feasible mix: ${b.names.join(', ') || 'No projects'}. Cost ${money(b.cost)}, NPV ${money(b.value)}. ${
-          cost > budget
-            ? 'Your selection is over budget.'
-            : Math.abs(value - b.value) < 1e-8
-              ? 'Your selection is optimal.'
-              : `Additional NPV available: ${money(b.value - value)}.`
-        }`
-      );
+      const best = bestMix(projects, budget, rate);
+      const comparison = cost > budget ? 'Your current selection exceeds the budget.'
+        : Math.abs(value - best.value) < 1e-8 ? 'Your selection already earns this NPV.'
+        : `This adds ${money(best.value - value)} more than your selection.`;
+      text('best', `${best.names.join(' + ') || 'Choose no projects'}: ${money(best.cost)} spent for ${money(best.value)} NPV. ${comparison}`);
     });
-
     update();
   }
 
   if ($('quiz')) {
     const key = 'f1FinanceGarage.practice.v1';
+    let records = { correct: 0, total: 0 };
+    function loadRecord() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(key));
+        const valid = saved && Number.isSafeInteger(saved.total) && Number.isSafeInteger(saved.correct)
+          && saved.correct >= 0 && saved.total >= saved.correct;
+        records = valid ? saved : { correct: 0, total: 0 };
+      } catch {
+        text('storage-note', 'Your saved record could not be read. You can still practice.');
+      }
+    }
 
-    const blank = () => ({
-      baseline: null,
-      final: null,
-      correct: 0,
-      total: 0
+    window.addEventListener('storage', event => {
+      if (event.key === key || event.key === null) {
+        loadRecord();
+        stats(false);
+      }
     });
 
-    let records = blank();
-
-    try {
-      const v = JSON.parse(localStorage.getItem(key));
-
-      if (v) {
-        for (const m of ['baseline', 'final']) {
-          if (
-            Number.isInteger(v[m]) &&
-            v[m] >= 0 &&
-            v[m] <= 6
-          ) {
-            records[m] = v[m];
-          }
-        }
-
-        if (
-          Number.isInteger(v.correct) &&
-          Number.isInteger(v.total) &&
-          v.correct >= 0 &&
-          v.correct <= v.total
-        ) {
-          records.correct = v.correct;
-          records.total = v.total;
-        }
-      }
-    } catch {
-      text(
-        'storage-note',
-        'Storage unavailable; practice still works for this session.'
-      );
-    }
-
-    function save() {
+    function stats(save) {
+      text('practice-score', `${records.correct} / ${records.total}`);
+      if (!save) return;
       try {
-        localStorage.setItem(
-          key,
-          JSON.stringify(records)
-        );
+        localStorage.setItem(key, JSON.stringify(records));
+        text('storage-note', '');
       } catch {
-        text(
-          'storage-note',
-          'Records could not be saved.'
-        );
+        text('storage-note', 'Your record is available for this session only.');
       }
     }
 
-    function make(t, x, r, n, c = 0) {
-      const q = r / 100;
+    const topics = { pv: 'Present value', fv: 'Future value', npv: 'Net present value' };
+    const randomInt = size => Math.floor(Math.random() * size);
+    let previousPrompt = '';
+    let question;
+    let answered;
 
-      if (t === 'pv') {
-        return {
-          prompt:
-            `A sponsor will pay $${x}M in ${n} year(s). What is its present value at ${r}%?`,
-
-          answer: pv(x, q, n),
-
-          hint:
-            'Divide by the growth factor for all years.',
-
-          formula:
-            `${x} / (1 + ${q})^${n}`
-        };
-      }
-
-      if (t === 'fv') {
-        return {
-          prompt:
-            `The team saves $${x}M today at ${r}% annually. What is its value in ${n} year(s)?`,
-
-          answer: fv(x, q, n),
-
-          hint:
-            'Multiply by the growth factor for all years.',
-
-          formula:
-            `${x} × (1 + ${q})^${n}`
-        };
-      }
-
+    function make(topic, amount, percent, years, cost) {
+      const rate = percent / 100;
+      const period = years === 1 ? '1 year' : years + ' years';
+      const growth = `(1 + ${rate})^${years}`;
+      if (topic === 'pv') return {
+        prompt: `A sponsor will pay the team $${amount}M in ${period}. What is that payment worth today at ${percent}% a year?`,
+        answer: pv(amount, rate, years), hint: 'Start with the future payment and divide by the growth factor.',
+        formula: `${amount} ÷ ${growth}`
+      };
+      if (topic === 'fv') return {
+        prompt: `The team sets aside $${amount}M for a new simulator. At ${percent}% interest compounded annually, how much will it have in ${period}?`,
+        answer: fv(amount, rate, years), hint: 'Start with the balance today and multiply by the growth factor.',
+        formula: `${amount} × ${growth}`
+      };
       return {
-        prompt:
-          `An upgrade costs $${c}M today and generates $${x}M of end-of-year net cash flows for ${n} years. What is NPV at ${r}%?`,
-
-        answer:
-          npv(c, Array(n).fill(x), q),
-
-        hint:
-          'Discount each cash flow separately, then subtract the cost.',
-
-        formula:
-          `−${c} + ${Array.from(
-            { length: n },
-            (_, i) => `${x}/(1+${q})^${i + 1}`
-          ).join(' + ')}`
+        prompt: `A pit upgrade costs $${cost}M today and saves $${amount}M at each year end for ${period}. What is its NPV at ${percent}%?`,
+        answer: npv(cost, Array(years).fill(amount), rate), hint: 'Discount each year’s savings separately, add them up, then subtract the upfront cost.',
+        formula: `−${cost} + ${Array.from({length: years}, (_, i) => `${amount} ÷ (1 + ${rate})^${i + 1}`).join(' + ')}`
       };
     }
 
-    const baseline = [
-      make('pv', 11, 10, 1),
-      make('fv', 10, 10, 2),
-      make('pv', 20, 8, 3),
-      make('fv', 6, 5, 3),
-      make('npv', 3, 10, 4, 9),
-      make('npv', 2, 10, 3, 6)
-    ];
-
-    const final = [
-      make('pv', 12, 20, 1),
-      make('fv', 8, 10, 2),
-      make('pv', 24, 8, 3),
-      make('fv', 7, 5, 3),
-      make('npv', 4, 10, 4, 12),
-      make('npv', 3, 10, 3, 9)
-    ];
-
-    let mode = '';
-    let i = 0;
-    let score = 0;
-    let q;
-    let answered = false;
-
-    function stats() {
-      for (const m of ['baseline', 'final']) {
-        text(
-          m + '-score',
-          records[m] === null
-            ? 'Not taken'
-            : `${records[m]}/6`
-        );
-      }
-
-      text(
-        'practice-score',
-        `${records.correct}/${records.total}`
-      );
-
-      text(
-        'comparison',
-        records.baseline !== null &&
-        records.final !== null
-          ? `Change: ${records.final - records.baseline >= 0 ? '+' : ''}${records.final - records.baseline} correct out of 6 (first completed attempts).`
-          : ''
-      );
-    }
-
-    function random() {
-      const t = ['pv', 'fv', 'npv'][
-        Math.floor(Math.random() * 3)
-      ];
-
-      return make(
-        t,
-        2 + Math.floor(Math.random() * 15),
-        [5, 8, 10, 12][Math.floor(Math.random() * 4)],
-        1 + Math.floor(Math.random() * 4),
-        5 + Math.floor(Math.random() * 15)
-      );
-    }
-
     function show() {
-      q = mode === 'practice'
-        ? random()
-        : (mode === 'baseline' ? baseline : final)[i];
-
+      const topic = $('topic').value === 'mixed' ? Object.keys(topics)[randomInt(3)] : $('topic').value;
+      const amount = 2 + randomInt(15);
+      const percent = [5, 8, 10, 12][randomInt(4)];
+      const years = 1 + randomInt(4);
+      const cost = 5 + randomInt(15);
+      question = make(topic, amount, percent, years, cost);
+      if (question.prompt === previousPrompt) question = make(topic, amount + 1, percent, years, cost);
+      previousPrompt = question.prompt;
       answered = false;
-
-      $('quiz').hidden = false;
-      $('answer-form').hidden = false;
-
-      text(
-        'quiz-meta',
-        mode === 'practice'
-          ? 'Practice / unlimited'
-          : `${mode} / ${i + 1} of 6`
-      );
-
-      text('question', q.prompt);
-
+      text('quiz-meta', topics[topic]);
+      text('question', question.prompt);
+      for (const id of ['answer', 'check', 'hint']) $(id).disabled = false;
       $('answer').value = '';
-      $('answer').disabled = false;
-
-      $('check').disabled = false;
-
-      $('hint').hidden = mode !== 'practice';
-      $('hint').disabled = false;
-
-      $('next').hidden = true;
-
       text('feedback', '');
-
-      $('feedback').className = 'result';
-
-      $('answer').focus();
     }
 
-    document.querySelectorAll('[data-mode]').forEach(b => {
-      b.addEventListener('click', () => {
-        if (
-          mode &&
-          mode !== 'practice' &&
-          i < 6 &&
-          !confirm(
-            'Leave this unfinished quiz? Its score will not be saved.'
-          )
-        ) {
-          return;
-        }
-
-        mode = b.dataset.mode;
-        i = 0;
-        score = 0;
-
-        show();
-      });
-    });
-
+    $('topic').addEventListener('change', show);
     $('hint').addEventListener('click', () => {
-      text('feedback', q.hint);
+      text('feedback', question.hint);
       $('hint').disabled = true;
+      $('answer').focus();
     });
-
-    $('answer-form').addEventListener('submit', e => {
-      e.preventDefault();
-
-      if (answered || !$('answer').checkValidity()) {
-        return;
-      }
-
-      const val = $('answer').valueAsNumber;
-
-      if (!Number.isFinite(val)) {
-        return;
-      }
-
+    $('answer-form').addEventListener('submit', event => {
+      event.preventDefault();
+      if (answered || !$('answer').validity.valid) return;
       answered = true;
-
-      const good =
-        Math.abs(val - q.answer) <= .00500001;
-
-      score += +good;
-
-      if (mode === 'practice') {
-        records.total++;
-        records.correct += +good;
-
-        save();
-        stats();
-      }
-
-      text(
-        'feedback',
-        `${good ? 'Correct!' : 'Not quite.'} ${q.formula} = ${money(q.answer)}. ${q.hint}`
-      );
-
-      $('feedback').className =
-        'result ' + (good ? 'good' : 'bad');
-
-      $('answer').disabled = true;
-      $('check').disabled = true;
-      $('hint').disabled = true;
-
-      $('next').hidden = false;
-
-      text(
-        'next',
-        mode !== 'practice' && i === 5
-          ? 'Finish quiz'
-          : 'Next question'
-      );
-
+      const correct = answerMatches($('answer').valueAsNumber, question.answer);
+      records.correct += Number(correct);
+      records.total++;
+      stats(true);
+      text('feedback', `${correct ? 'Correct.' : 'Not quite.'} ${question.formula} ≈ ${money(question.answer)}. ${question.hint}`);
+      for (const id of ['answer', 'check', 'hint']) $(id).disabled = true;
       $('next').focus();
     });
-
     $('next').addEventListener('click', () => {
-      if (!answered) {
-        return;
-      }
-
-      i++;
-
-      if (mode !== 'practice' && i === 6) {
-        const first = records[mode] === null;
-
-        if (first) {
-          records[mode] = score;
-          save();
-        }
-
-        stats();
-
-        text('quiz-meta', 'Results');
-
-        text(
-          'question',
-          `Score: ${score}/6. ${
-            first
-              ? 'First completed score saved.'
-              : 'Original comparison score retained.'
-          }`
-        );
-
-        $('answer-form').hidden = true;
-
-        text('feedback', '');
-
-        mode = '';
-
-        return;
-      }
-
       show();
+      $('answer').focus();
     });
-
     $('clear-records').addEventListener('click', () => {
-      if (
-        !confirm(
-          'Delete your finance practice and quiz records in this browser?'
-        )
-      ) {
-        return;
-      }
-
-      records = blank();
-
-      save();
-      stats();
-
-      mode = '';
-
-      $('quiz').hidden = true;
+      if (!confirm('Reset your practice count to zero?')) return;
+      records.correct = 0;
+      records.total = 0;
+      stats(true);
     });
-
-    stats();
+    loadRecord();
+    stats(false);
+    show();
   }
 })();

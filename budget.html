@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- Vitalii Kondratiuk · GU username: vkondratiuk · BMIS 235 — HTML-4 -->
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -34,100 +35,41 @@
 </header>
 
 <main class="wrap finance" id="main" tabindex="-1">
-
   <header class="page-heading">
-
-    <p class="eyebrow">03 / Finance Garage</p>
-
+    <p class="eyebrow">Project selection</p>
     <h1>Budget Control</h1>
-
-    <p class="lead">
-      Choose independent fictional upgrades
-      under a limited capital budget.
-    </p>
-
+    <p class="lead">Choose upgrades for a fictional team. Each project pays four years of net savings, discounted at 10% per year.</p>
   </header>
 
-  <section class="panel fin-panel">
-
-    <label>
-      Available capital ($M)
-
-      <input id="budget" type="number" min="0" max="60"
-             step="any" value="20" required>
-    </label>
-
-    <p>
-      All projects use a 10% annual rate and four years
-      of end-of-year net savings.
-      This is not the official FIA cost cap.
-    </p>
-
-    <div id="projects" class="fin-grid"></div>
-
-    <div class="fin-grid three">
-
-      <div class="fin-metric">
-        <span>Selected cost</span>
-        <strong id="used">—</strong>
+  <div class="budget-layout">
+    <section class="panel"><h2>Available projects</h2>
+      <p>Select any combination. Each cost is paid today and each cash flow arrives at year end.</p>
+      <div id="projects"></div>
+    </section>
+    <section class="panel"><h2>Team budget</h2>
+      <label>Available capital ($M)<input id="budget" type="number" min="0" max="60" step="any" value="20" required></label>
+      <label for="usage">Budget used</label><progress id="usage" value="0" max="20"></progress>
+      <dl class="totals">
+        <div><dt>Spending</dt><dd id="used">—</dd></div>
+        <div><dt>Remaining budget</dt><dd id="remaining">—</dd></div>
+        <div><dt>Total NPV</dt><dd id="total">—</dd></div>
+      </dl>
+      <p id="budget-status" role="status"></p>
+      <div class="actions">
+        <button class="action" id="optimize">Find best combination</button>
+        <button class="action secondary" id="clear-projects">Clear selection</button>
       </div>
-
-      <div class="fin-metric">
-        <span>Total NPV</span>
-        <strong id="total">—</strong>
-      </div>
-
-      <div class="fin-metric">
-        <span>Remaining capital</span>
-        <strong id="remaining">—</strong>
-      </div>
-
-    </div>
-
-    <p id="budget-status" role="status"></p>
-
-    <div class="fin-actions">
-
-      <button class="action" type="button" id="optimize">
-        Compare with best mix
-      </button>
-
-      <button class="action secondary"
-              type="button" id="clear-projects">
-        Clear selection
-      </button>
-
-    </div>
-
-    <p class="result" id="best" aria-live="polite"></p>
-
-  </section>
-
-  <section class="panel fin-panel">
-
-    <h2>Why it matters</h2>
-
-    <p>
-      With scarce capital, a positive-NPV project can crowd out
-      a better combination.
-    </p>
-
-    <p>
-      Under the simplified assumptions of independent,
-      indivisible projects, the optimal feasible mix
-      maximizes total NPV.
-      This tool examines every possible subset.
-    </p>
-
-  </section>
-
+      <p id="best" role="status"></p>
+      <p class="fine">The comparison checks every combination of whole projects and picks the highest NPV within your budget.</p>
+    </section>
+  </div>
 </main>
 
 <footer>
   <div class="wrap footer-inner">
 
     <p>
-      Vitalii Kondratiuk (vkondratiuk) · BMIS 235 · HTML-4
+      Vitalii Kondratiuk · GU username: vkondratiuk · BMIS 235 — HTML-4
     </p>
 
     <nav class="references" aria-label="F1 references">

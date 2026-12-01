@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- Vitalii Kondratiuk · GU username: vkondratiuk · BMIS 235 — HTML-4 -->
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -34,138 +35,51 @@
 </header>
 
 <main class="wrap finance" id="main" tabindex="-1">
-
   <header class="page-heading">
-    <p class="eyebrow">01 / Finance Garage</p>
+    <p class="eyebrow">Capital budgeting</p>
     <h1>Investment Lab</h1>
-    <p class="lead">
-      Discount the future cash flows of a fictional racing team
-      upgrade and compare them with the cost today.
-    </p>
+    <p class="lead">Is a team upgrade worth its upfront cost? Pick a fictional project and change its numbers.</p>
   </header>
 
-  <div class="fin-grid">
-
-    <section class="panel fin-panel">
-
+  <div class="lab-layout">
+    <section class="panel">
       <h2>Project inputs</h2>
-
-      <p>
-        All amounts are in $ millions.
-        Enter net cash flows at the end of each year.
-      </p>
-
       <form id="lab">
-
-        <label>
-          Initial cost ($M)
-          <input id="cost" type="number" min="0" max="1000"
-                 step="any" value="10" required>
-        </label>
-
-        <label>
-          Discount rate (%)
-          <input id="rate" type="number" min="0" max="100"
-                 step="any" value="10" required>
-        </label>
-
-        <label>
-          Years
-          <input id="years" type="number" min="1" max="10"
-                 value="5" required>
-        </label>
-
-        <div id="flows"></div>
-
-        <div class="fin-actions">
-          <button class="action" type="submit">
-            Calculate
-          </button>
-
-          <button class="action secondary" type="reset">
-            Reset example
-          </button>
+        <label>Project preset<select id="preset"></select></label>
+        <label>Initial cost ($M)<input id="cost" type="number" min="0" max="1000" step="any" required></label>
+        <div class="field-pair">
+          <label>Annual rate (%)<input id="rate" type="number" min="0" max="100" step="any" required></label>
+          <label>Years<input id="years" type="number" min="1" max="10" required></label>
         </div>
-
+        <fieldset><legend>Year-end cash flows ($M)</legend><div id="flows" class="field-pair"></div></fieldset>
+        <p class="fine">Enter a negative amount for money spent.</p>
+        <button type="reset" class="action secondary">Reset this preset</button>
       </form>
-
       <p id="lab-error" role="status"></p>
-
     </section>
-
-    <section class="panel fin-panel">
-
+    <section class="panel">
       <h2>Investment result</h2>
-
-      <div class="fin-metric">
-        <span>Net present value</span>
-        <strong id="npv">—</strong>
+      <div class="metric"><span>Net present value</span><strong id="npv">—</strong></div>
+      <p id="decision" role="status"></p>
+      <div id="lab-detail">
+        <h3>Cash flow timeline</h3><p class="fine">Outflows extend left of zero and inflows extend right. Y0 is today.</p>
+        <div id="bars" class="plot"></div>
+        <h3>Calculation breakdown</h3>
+        <table><thead><tr><th>Year</th><th>Cash flow</th><th>Value today</th></tr></thead><tbody id="cash-table"></tbody></table>
+        <p class="note" id="formula"></p>
+        <h3>Rate sensitivity</h3>
+        <p class="fine">The same cash flows, discounted at nearby annual rates. Later costs and later income can pull NPV in opposite directions.</p>
+        <div id="sensitivity" class="plot"></div>
       </div>
-
-      <p id="decision" aria-live="polite"></p>
-
-      <div id="bars"></div>
-
-      <div class="table-wrap">
-
-        <table>
-          <thead>
-            <tr>
-              <th>Year</th>
-              <th>Cash flow</th>
-              <th>Present value</th>
-            </tr>
-          </thead>
-
-          <tbody id="cash-table"></tbody>
-        </table>
-
-      </div>
-
-      <p id="formula" class="result"></p>
-
     </section>
-
   </div>
-
-  <section class="panel fin-panel">
-
-    <h2>Rate sensitivity</h2>
-
-    <p>
-      Compare the same project at different discount rates.
-    </p>
-
-    <div class="table-wrap">
-
-      <table>
-        <thead>
-          <tr>
-            <th>Rate</th>
-            <th>NPV ($M)</th>
-          </tr>
-        </thead>
-
-        <tbody id="sensitivity"></tbody>
-      </table>
-
-    </div>
-
-    <p>
-      Higher discount rates lower the present value of positive
-      future cash flows. NPV decisions here assume an independent
-      project and an appropriate discount rate.
-    </p>
-
-  </section>
-
 </main>
 
 <footer>
   <div class="wrap footer-inner">
 
     <p>
-      Vitalii Kondratiuk (vkondratiuk) · BMIS 235 · HTML-4
+      Vitalii Kondratiuk · GU username: vkondratiuk · BMIS 235 — HTML-4
     </p>
 
     <nav class="references" aria-label="F1 references">
