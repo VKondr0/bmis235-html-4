@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Vitalii Kondratiuk">
+  <title>Investment Lab | F1 Finance Garage</title>
+  <link rel="icon" href="img/garage-icon.png">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="finance.css">
+  <script defer src="js/finance.js"></script>
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="masthead">
+  <div class="wrap masthead-inner">
+
+    <a class="brand" href="index.html">
+      <span class="brand-mark">F1</span>
+      <span>Finance Garage</span>
+    </a>
+
+    <nav class="primary" aria-label="Main navigation">
+      <a href="index.html">Mission Control</a>
+      <a href="investment.html" aria-current="page">Investment Lab</a>
+      <a href="practice.html">Finance Academy</a>
+      <a href="budget.html">Budget Control</a>
+      <a href="arcade.html">Arcade</a>
+    </nav>
+
+  </div>
+</header>
+
+<main class="wrap finance" id="main" tabindex="-1">
+
+  <header class="page-heading">
+    <p class="eyebrow">01 / Finance Garage</p>
+    <h1>Investment Lab</h1>
+    <p class="lead">
+      Discount the future cash flows of a fictional racing team
+      upgrade and compare them with the cost today.
+    </p>
+  </header>
+
+  <div class="fin-grid">
+
+    <section class="panel fin-panel">
+
+      <h2>Project inputs</h2>
+
+      <p>
+        All amounts are in $ millions.
+        Enter net cash flows at the end of each year.
+      </p>
+
+      <form id="lab">
+
+        <label>
+          Initial cost ($M)
+          <input id="cost" type="number" min="0" max="1000"
+                 step="any" value="10" required>
+        </label>
+
+        <label>
+          Discount rate (%)
+          <input id="rate" type="number" min="0" max="100"
+                 step="any" value="10" required>
+        </label>
+
+        <label>
+          Years
+          <input id="years" type="number" min="1" max="10"
+                 value="5" required>
+        </label>
+
+        <div id="flows"></div>
+
+        <div class="fin-actions">
+          <button class="action" type="submit">
+            Calculate
+          </button>
+
+          <button class="action secondary" type="reset">
+            Reset example
+          </button>
+        </div>
+
+      </form>
+
+      <p id="lab-error" role="status"></p>
+
+    </section>
+
+    <section class="panel fin-panel">
+
+      <h2>Investment result</h2>
+
+      <div class="fin-metric">
+        <span>Net present value</span>
+        <strong id="npv">—</strong>
+      </div>
+
+      <p id="decision" aria-live="polite"></p>
+
+      <div id="bars"></div>
+
+      <div class="table-wrap">
+
+        <table>
+          <thead>
+            <tr>
+              <th>Year</th>
+              <th>Cash flow</th>
+              <th>Present value</th>
+            </tr>
+          </thead>
+
+          <tbody id="cash-table"></tbody>
+        </table>
+
+      </div>
+
+      <p id="formula" class="result"></p>
+
+    </section>
+
+  </div>
+
+  <section class="panel fin-panel">
+
+    <h2>Rate sensitivity</h2>
+
+    <p>
+      Compare the same project at different discount rates.
+    </p>
+
+    <div class="table-wrap">
+
+      <table>
+        <thead>
+          <tr>
+            <th>Rate</th>
+            <th>NPV ($M)</th>
+          </tr>
+        </thead>
+
+        <tbody id="sensitivity"></tbody>
+      </table>
+
+    </div>
+
+    <p>
+      Higher discount rates lower the present value of positive
+      future cash flows. NPV decisions here assume an independent
+      project and an appropriate discount rate.
+    </p>
+
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap footer-inner">
+
+    <p>
+      Vitalii Kondratiuk (vkondratiuk) · BMIS 235 · HTML-4
+    </p>
+
+    <nav class="references" aria-label="F1 references">
+      <a href="drivers.html">Drivers</a>
+      <a href="teams.html">Teams</a>
+      <a href="circuits.html">Circuits</a>
+    </nav>
+
+  </div>
+</footer>
+
+</body>
+</html>

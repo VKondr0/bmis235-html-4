@@ -1,116 +1,196 @@
-<!doctype html>
-<!--
-  Author: Vitalii Kondratiuk
-  GU username: vkondratiuk
-  Course: BMIS 235 - HTML-4
--->
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="author" content="Vitalii Kondratiuk">
-  <title>Mission Control | F1 Code Garage</title>
-  <link rel="icon" href="img/garage-icon.png" type="image/png">
+  <title>Mission Control | F1 Finance Garage</title>
+  <link rel="icon" href="img/garage-icon.png">
   <link rel="stylesheet" href="styles.css">
-  <script defer src="js/missions.js"></script>
-  <script defer src="js/app.js"></script>
+  <link rel="stylesheet" href="finance.css">
 </head>
 <body>
-  <a class="skip" href="#main">Skip to content</a>
-  <header class="masthead">
-    <div class="wrap masthead-inner">
-      <a class="brand" href="index.html" aria-label="F1 Code Garage home">
-        <span class="brand-mark">F1</span><span>Code Garage</span>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="masthead">
+  <div class="wrap masthead-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">F1</span>
+      <span>Finance Garage</span>
+    </a>
+
+    <nav class="primary" aria-label="Main navigation">
+      <a href="index.html" aria-current="page">Mission Control</a>
+      <a href="investment.html">Investment Lab</a>
+      <a href="practice.html">Finance Academy</a>
+      <a href="budget.html">Budget Control</a>
+      <a href="arcade.html">Arcade</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap finance" id="main" tabindex="-1">
+
+  <section class="panel fin-panel">
+    <h2>The Problem</h2>
+
+    <dl>
+      <dt>The problem:</dt>
+      <dd>
+        I understand the basic finance formulas, but sometimes
+        struggle with knowing when to use them, especially
+        when calculating present value, future value and NPV.
+      </dd>
+
+      <dt>How I know it's real:</dt>
+      <dd>
+        I will measure my starting knowledge with a six-question
+        baseline quiz before using the learning tools.
+      </dd>
+
+      <dt>What "fixed" looks like:</dt>
+      <dd>
+        My goal is to get at least 5 out of 6 questions correct
+        without hints and understand why an investment is
+        worth making or not.
+      </dd>
+    </dl>
+  </section>
+
+  <section class="hero">
+    <div class="hero-content">
+      <p class="eyebrow">Motorsport × Finance</p>
+
+      <h1>Think like a CFO. Race like a champion.</h1>
+
+      <p>
+        Explore discounting and capital budgeting through
+        fictional racing team decisions.
+      </p>
+
+      <a class="action" href="investment.html">
+        Enter Investment Lab
       </a>
-      <nav class="primary" aria-label="Main navigation">
-        <a href="index.html" aria-current="page">Mission Control</a>
-        <a href="html-garage.html">HTML Garage</a>
-        <a href="links-and-paths.html">Links and Paths</a>
-        <a href="css-lab.html">CSS Lab</a>
-        <a href="final-grand-prix.html">Final Grand Prix</a>
-        <a href="arcade.html">Arcade</a>
-      </nav>
     </div>
-  </header>
-  <main class="wrap" id="main" tabindex="-1">
-    <section class="hero" aria-labelledby="dashboard-title">
-      <div class="hero-content">
-        <p class="eyebrow">BMIS 235 <span>/</span> HTML-4</p>
-        <h1 id="dashboard-title">Mission Control</h1>
-        <p>Your pit wall for learning HTML and CSS. Repair real HTML, trace broken links through a team project, or test your reflexes on the starting grid.</p>
-        <a class="action" data-mission-link="last" href="mission.html?id=missing-heading">Open mission 1 · Missing Heading</a>
-        <a class="briefings-link" href="#modules">Browse briefings</a>
-        <p data-mission-status></p>
-      </div>
-    </section>
-    <div class="dashboard">
-      <section id="modules" aria-labelledby="modules-title" tabindex="-1">
-        <h2 class="section-title" id="modules-title">Training modules</h2>
-        <ul class="module-grid">
-          <li>
-            <a class="module-card" href="html-garage.html">
-              <span class="card-meta"><span class="module-icon icon-html-garage" aria-hidden="true">&lt;/&gt;</span>
-                <span class="label">Page structure</span></span>
-              <h3>HTML Garage</h3>
-              <p>Build the skeleton of a race report with headings, paragraphs and semantic HTML.</p>
-              <span class="module-status" data-chapter-progress="html"></span>
-            </a>
-          </li>
-          <li>
-            <a class="module-card" href="links-and-paths.html">
-              <span class="card-meta"><span class="module-icon icon-links-and-paths" aria-hidden="true">href</span>
-                <span class="label">Navigation</span></span>
-              <h3>Links and Paths</h3>
-              <p>Connect pages and trace the paths to files in your project.</p>
-              <span class="module-status" data-chapter-progress="links"></span>
-            </a>
-          </li>
-          <li>
-            <a class="module-card" href="css-lab.html">
-              <span class="card-meta"><span class="module-icon icon-css-lab" aria-hidden="true">{ }</span>
-                <span class="label">Visual styling</span></span>
-              <h3>CSS Lab</h3>
-              <p>Tune selectors, color and spacing with one shared stylesheet.</p>
-              <span class="module-status">Missions planned</span>
-            </a>
-          </li>
-          <li>
-            <a class="module-card" href="final-grand-prix.html">
-              <span class="card-meta"><span class="module-icon icon-final-grand-prix" aria-hidden="true"></span>
-                <span class="label">Combined skills</span></span>
-              <h3>Final Grand Prix</h3>
-              <p>Bring structure, navigation and styling together on race day.</p>
-              <span class="module-status">Missions planned</span>
-            </a>
-          </li>
-        </ul>
-        <p class="briefing-note">Missions 01–08 are available. Missions 09–15 are planned.</p>
-      </section>
-      <aside class="arcade-aside" aria-labelledby="bonus-title">
-        <h2 class="section-title" id="bonus-title">Bonus arcade</h2>
-        <div class="arcade-card panel">
-          <div class="mini-grid" aria-hidden="true">
-            <i></i>
-            <i></i>
-            <i></i>
-            <i></i>
-            <i></i>
-          </div>
-          <h3>Reaction Challenge</h3>
-          <p>Five red lights. One clean start. Click when the lights go out and chase your personal best.</p>
-          <a class="action secondary" href="arcade.html">Play reaction game</a>
-        </div>
-      </aside>
+  </section>
+
+  <section>
+    <h2 class="section-title">My Tools</h2>
+
+    <div class="fin-grid three">
+
+      <a class="module-card" href="investment.html">
+        <span class="label">01 / Model</span>
+
+        <h3>Investment Lab</h3>
+
+        <p>
+          Change cash flows and discount rates and see
+          how they affect NPV.
+        </p>
+      </a>
+
+      <a class="module-card" href="practice.html">
+        <span class="label">02 / Practice</span>
+
+        <h3>Finance Academy</h3>
+
+        <p>
+          Practice PV, FV and NPV and compare baseline
+          and final quiz scores.
+        </p>
+      </a>
+
+      <a class="module-card" href="budget.html">
+        <span class="label">03 / Decisions</span>
+
+        <h3>Budget Control</h3>
+
+        <p>
+          Choose the best combination of projects
+          under a fixed capital budget.
+        </p>
+      </a>
+
     </div>
-  </main>
-  <footer>
-    <div class="wrap footer-inner">
-      <p>Built by <a href="mailto:vkondratiuk@zagmail.gonzaga.edu">Vitalii Kondratiuk</a> (vkondratiuk)<br>BMIS 235 · HTML-4</p>
-      <nav class="references" aria-label="Formula 1 reference pages">
-        <span>F1 reference</span>
-        <a href="drivers.html">Drivers</a> <a href="teams.html">Teams</a> <a href="circuits.html">Circuits</a>
-      </nav>
-    </div>
-  </footer>
+  </section>
+
+  <section class="panel fin-panel">
+    <h2>Formula Sheet</h2>
+
+    <p>PV = FV / (1 + r)ᵗ</p>
+
+    <p>FV = PV × (1 + r)ᵗ</p>
+
+    <p>NPV = −C₀ + Σ CFₜ / (1 + r)ᵗ</p>
+
+    <p>
+      All amounts are fictional. Rates are annual and
+      cash flows occur at year end.
+    </p>
+
+    <p>
+      <a href="https://openstax.org/books/principles-finance/pages/16-2-net-present-value-npv-method">
+        NPV reference
+      </a>
+
+      ·
+
+      <a href="https://openstax.org/books/principles-finance/pages/7-3-methods-for-solving-time-value-of-money-problems">
+        TVM reference
+      </a>
+    </p>
+  </section>
+
+  <section class="panel fin-panel">
+    <h2>Bonus Arcade</h2>
+
+    <p>
+      Take a break from finance and test your reaction
+      time on the starting grid.
+    </p>
+
+    <a href="arcade.html">Play Reaction Challenge</a>
+  </section>
+
+  <section class="panel fin-panel">
+    <h2>Did It Work?</h2>
+
+    <dl>
+      <dt>How I used it:</dt>
+      <dd>Study session results pending.</dd>
+
+      <dt>Did it fix the problem? How do I know:</dt>
+      <dd>Baseline and final quiz comparison pending.</dd>
+
+      <dt>Tested by and what I changed:</dt>
+      <dd>Classmate testing pending.</dd>
+
+      <dt>What I decided vs what AI built:</dt>
+      <dd>
+        I chose to keep the Formula 1 theme and combine it
+        with finance. AI helped develop the financial tools,
+        calculations and website.
+      </dd>
+    </dl>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap footer-inner">
+    <p>
+      Vitalii Kondratiuk (vkondratiuk) · BMIS 235 · HTML-4
+    </p>
+
+    <nav class="references" aria-label="F1 references">
+      <a href="drivers.html">Drivers</a>
+      <a href="teams.html">Teams</a>
+      <a href="circuits.html">Circuits</a>
+    </nav>
+  </div>
+</footer>
+
 </body>
 </html>

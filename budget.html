@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Vitalii Kondratiuk">
+  <title>Budget Control | F1 Finance Garage</title>
+  <link rel="icon" href="img/garage-icon.png">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="finance.css">
+  <script defer src="js/finance.js"></script>
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="masthead">
+  <div class="wrap masthead-inner">
+
+    <a class="brand" href="index.html">
+      <span class="brand-mark">F1</span>
+      <span>Finance Garage</span>
+    </a>
+
+    <nav class="primary" aria-label="Main navigation">
+      <a href="index.html">Mission Control</a>
+      <a href="investment.html">Investment Lab</a>
+      <a href="practice.html">Finance Academy</a>
+      <a href="budget.html" aria-current="page">Budget Control</a>
+      <a href="arcade.html">Arcade</a>
+    </nav>
+
+  </div>
+</header>
+
+<main class="wrap finance" id="main" tabindex="-1">
+
+  <header class="page-heading">
+
+    <p class="eyebrow">03 / Finance Garage</p>
+
+    <h1>Budget Control</h1>
+
+    <p class="lead">
+      Choose independent fictional upgrades
+      under a limited capital budget.
+    </p>
+
+  </header>
+
+  <section class="panel fin-panel">
+
+    <label>
+      Available capital ($M)
+
+      <input id="budget" type="number" min="0" max="60"
+             step="any" value="20" required>
+    </label>
+
+    <p>
+      All projects use a 10% annual rate and four years
+      of end-of-year net savings.
+      This is not the official FIA cost cap.
+    </p>
+
+    <div id="projects" class="fin-grid"></div>
+
+    <div class="fin-grid three">
+
+      <div class="fin-metric">
+        <span>Selected cost</span>
+        <strong id="used">—</strong>
+      </div>
+
+      <div class="fin-metric">
+        <span>Total NPV</span>
+        <strong id="total">—</strong>
+      </div>
+
+      <div class="fin-metric">
+        <span>Remaining capital</span>
+        <strong id="remaining">—</strong>
+      </div>
+
+    </div>
+
+    <p id="budget-status" role="status"></p>
+
+    <div class="fin-actions">
+
+      <button class="action" type="button" id="optimize">
+        Compare with best mix
+      </button>
+
+      <button class="action secondary"
+              type="button" id="clear-projects">
+        Clear selection
+      </button>
+
+    </div>
+
+    <p class="result" id="best" aria-live="polite"></p>
+
+  </section>
+
+  <section class="panel fin-panel">
+
+    <h2>Why it matters</h2>
+
+    <p>
+      With scarce capital, a positive-NPV project can crowd out
+      a better combination.
+    </p>
+
+    <p>
+      Under the simplified assumptions of independent,
+      indivisible projects, the optimal feasible mix
+      maximizes total NPV.
+      This tool examines every possible subset.
+    </p>
+
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap footer-inner">
+
+    <p>
+      Vitalii Kondratiuk (vkondratiuk) · BMIS 235 · HTML-4
+    </p>
+
+    <nav class="references" aria-label="F1 references">
+      <a href="drivers.html">Drivers</a>
+      <a href="teams.html">Teams</a>
+      <a href="circuits.html">Circuits</a>
+    </nav>
+
+  </div>
+</footer>
+
+</body>
+</html>

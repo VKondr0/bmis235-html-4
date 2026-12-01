@@ -1,72 +1,121 @@
-# F1 Code Garage
+# F1 Finance Garage
 
-Vitalii Kondratiuk (vkondratiuk) · BMIS 235 · HTML-4
+**Author:** Vitalii Kondratiuk
 
-## My path
+**GU username:** vkondratiuk
 
-Path 2 · Full build. F1 Code Garage uses motorsport examples to teach HTML and CSS. Learners edit code, run a visual preview and check their repair.
+**Course:** BMIS 235 - HTML-4
 
-## Current build
+**Path:** Path 2 - Full build
 
-Open `index.html` in a browser, or run `python3 -m http.server 8000` from this directory and open `http://localhost:8000/`. The site uses plain HTML, CSS and JavaScript with local assets and no build step.
+**Live site:** https://f1-code-garage.pages.dev/
 
-- `index.html` is the Mission Control dashboard. Its mission link opens the last visited mission when progress is available.
-- `html-garage.html`, `links-and-paths.html`, `css-lab.html` and `final-grand-prix.html` contain short module briefings.
-- `arcade.html` runs the original F1 Reaction Challenge. Its best time uses the existing `f1ReactionBest` key in browser storage.
-- `drivers.html`, `teams.html` and `circuits.html` retain the original F1 reference material.
-- `styles.css` holds the shared design. Page-specific scripts live in `js/` and images in `img/`.
+## About
 
-## Playable missions
+F1 Finance Garage is an interactive finance learning website
+based on fictional Formula 1 team decisions.
 
-Mission Control resumes the last visited mission. Both chapters list their four missions and show completions calculated from this browser’s records. CSS Lab and Final Grand Prix remain briefings for a later stage.
+It focuses on the time value of money, discounted cash flows,
+net present value and capital budgeting.
 
-| Mission | Chapter | Repair |
-| --- | --- | --- |
-| 01 · Missing Heading | HTML Garage | Match the tags around the team’s main heading. |
-| 02 · Driver Profile | HTML Garage | Structure a driver profile with an article, heading, paragraph, importance and emphasis. |
-| 03 · Broken Car Image | HTML Garage | Find the original car illustration by its case-sensitive file name and describe it with alt text. |
-| 04 · Page Structure | HTML Garage | Put the doctype, document sections, tab title and visible heading in the right places. |
-| 05 · Broken Navigation | Links and Paths | Connect a team menu to the existing roster page. |
-| 06 · Missing File | Links and Paths | Resolve three paths starting in a nested folder. |
-| 07 · Jump to Garage | Links and Paths | Link to a unique section of the current document. |
-| 08 · Race Broadcast | Links and Paths | Turn a watch URL into a titled offline embed for the same video. |
+The original project focused on HTML learning. After the
+assignment requirements changed, it was adapted into a
+finance learning website while keeping the Formula 1 theme.
 
-Run Code updates the preview. Check Answer evaluates the current draft. In the editor, Ctrl/Command + Enter runs the code and adding Shift checks it. Two hints and an explained solution are available for each mission. Using help before the first successful check records an assisted completion. Reset Code asks before replacing the draft and keeps the attempt and completion history.
+## Learning tools
 
-The lessons draw on the course sections about tags and images, embedding, and links between project files. [HTML-1](https://gu-27.github.io/html-module/html-1.html) · [HTML-2](https://gu-27.github.io/html-module/html-2.html) · [HTML-3](https://gu-27.github.io/html-module/html-3.html)
+### Investment Lab
 
-## Engine and persistence
+An interactive NPV calculator with adjustable investment
+costs, discount rates and annual cash flows.
 
-- `mission.html` and `js/learning.js` provide the shared editor, file tree, preview controls and mission navigation. `js/missions.js` holds the lessons and their virtual project manifests.
-- `js/markup.js` parses fragments in inert templates. For a full document it retains evidence of the written tag positions and sends a resource-free outline to the browser’s document parser. `js/checker.js` checks each lesson’s objective, including explicit tag pairs where relevant.
-- `js/virtual-files.js` resolves paths against the editing document and checks local destinations. All names come from the mission manifest. `js/car-art.js` draws the local illustration once and supplies its PNG to the image exercises.
-- `js/preview.js` rebuilds supported display elements inside an opaque-origin sandbox. Its content policy denies external resources. Image lessons can display a generated PNG. Controls beside the frame test the actual paths and fragments from the last run. Race Broadcast simulates the player without contacting YouTube.
-- `js/app.js` reads the existing version-one key `f1CodeGarage.progress.v1`. Drafts, attempts, help history, first completion and last visit survive refresh. Draft writes are grouped while typing and flushed when the page is hidden or left. A successful check saves immediately.
+It includes discounted cash flow calculations and
+discount rate sensitivity analysis.
 
-## Testing
+### Finance Academy
 
-The site has no production dependencies. To run the optional browser regressions, serve it with the command above. From the repository root, use an installed Playwright CLI and browser:
+A practice tool for present value, future value and NPV.
 
-```sh
-playwright-cli open http://localhost:8000/index.html --browser=chrome
-playwright-cli run-code --filename=tests/learning.js
-playwright-cli run-code --filename=tests/site.js
-```
+It includes a baseline quiz, randomized practice questions,
+hints, explanations and a final quiz.
 
-Use `--browser=webkit` for a WebKit installation. Both scenarios create disposable browser contexts. The learning suite exercises validators, the editor, simulations, storage, sandbox boundaries and layouts. The site suite follows internal links and tests keyboard navigation, reference cards and the Reaction Challenge.
+Results are stored locally in the browser.
 
-## Current limitations
+### Budget Control
 
-The checker focuses on each exercise’s stated objective. Image descriptions and broadcast titles use simple vocabulary checks. The virtual preview supports a subset of HTML and CSS. Testing a jump displays its destination section, and video playback is simulated. The course’s remaining seven missions are planned.
+A capital budgeting simulator where users select projects
+for a fictional racing team under a limited budget.
 
-Use the same browser and site address to resume. If storage is unavailable or a newer version owns the key, practice continues in memory. Each update reads the latest stored record, but localStorage has no transaction spanning a read and a write. Truly simultaneous tab writes can race. A browser or OS crash before a pending draft flush can lose the most recent keystrokes.
+The tool compares their selection with the combination
+that provides the highest total NPV.
 
-## By hand and with AI
+## Extras
 
-Vitalii supplied the original F1 site, chose the learning game and defined the scope of each stage. The earlier Reaction Challenge was made with ChatGPT. Codex built the dashboard, briefings, shared layout, learning engine, eight missions, local car illustration and browser checks and moved the existing game. The dashboard cover was generated with OpenAI ImageGen.
+- F1 Reaction Challenge
+- Drivers
+- Teams
+- Circuits
 
-The test scenarios above document the automated checks. Classmate feedback is a separate assignment milestone.
+## Technologies
 
-## Assignment milestones
+- HTML
+- CSS
+- JavaScript
+- localStorage
+- GitHub
+- Cloudflare Pages
 
-The project owner reports that Cloudflare Pages is connected. The Stage 3 changes are local pending review. A Path 1 classmate test and a documented change based on that feedback are still pending. [HTML-4 assignment](https://gu-27.github.io/html-module/html-4.html)
+No external libraries or API keys are required.
+
+## Project files
+
+- index.html - Mission Control
+- investment.html - Investment Lab
+- practice.html - Finance Academy
+- budget.html - Budget Control
+- arcade.html - Reaction Challenge
+- drivers.html - F1 drivers
+- teams.html - F1 teams
+- circuits.html - F1 circuits
+- styles.css - shared website styles
+- finance.css - finance tool styles
+- js/finance.js - financial calculations and interactions
+- tests/finance.cjs - automated calculation tests
+
+## Running locally
+
+Open the project in VS Code and launch index.html
+using Live Server.
+
+Run the finance tests with:
+
+    node tests/finance.cjs
+
+## Financial assumptions
+
+All financial scenarios and project values are fictional.
+
+Rates are annual and cash flows occur at the end of each year.
+The budget simulator is not based on the official FIA cost cap.
+
+The models are simplified for educational purposes.
+
+## References
+
+- OpenStax, Principles of Finance
+- https://openstax.org/books/principles-finance/pages/16-2-net-present-value-npv-method
+- https://openstax.org/books/principles-finance/pages/7-3-methods-for-solving-time-value-of-money-problems
+
+## AI collaboration
+
+ChatGPT and Codex assisted with the project design,
+implementation and testing.
+
+The website is developed using the Full build path.
+
+Personal learning evidence, study results and classmate
+feedback will be documented after actual testing.
+
+## Assignment
+
+https://gu-27.github.io/html-module/html-4.html
